@@ -95,7 +95,7 @@ try {
   const rol = await pedir('/rest/v1/rpc/es_medico_principal', { method: 'POST', body: {} });
   check('Rol medico autorizado', rol.ok && rol.data === true);
   const version = await (await fetch(base + '/version-preconsulta.json')).json();
-  check('Version del formulario correcta', version.formulario === '2026.11.2' && version.precarga === '2.0.0');
+  check('Version del formulario correcta', version.formulario === '2026.11.3' && version.precarga === '2.0.0');
 
   etapa = 'archivos ficticios';
   const artefacto = await browser.newPage();

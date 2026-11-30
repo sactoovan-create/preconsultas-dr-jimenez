@@ -27,6 +27,8 @@ export function construirRegistro(datos, estudiosFolder, archivos = [], respuest
     medicion.escalaMenopausia = 'omitida';
   }
   delete hcNormalizada.seguimientoActual;
+  const numeroExpediente = String(hcNormalizada.numeroExpediente || '').trim();
+  delete hcNormalizada.numeroExpediente;
   const invitacionCita = datos.invitacionCita ? invitacionDelBorrador(datos) : '';
   const registro = {
     // v2 conserva los campos canónicos de v1 para una migración gradual, pero
@@ -43,6 +45,7 @@ export function construirRegistro(datos, estudiosFolder, archivos = [], respuest
       telefono: datos.contacto?.telefono || null,
       correo: datos.contacto?.correo || null,
       domicilio,
+      ...(esSeguimiento(hcNormalizada) ? {numeroExpediente: numeroExpediente || null} : {}),
     },
     autoReporte: {
       mrs: datos.mrs,
@@ -62,7 +65,7 @@ export function construirRegistro(datos, estudiosFolder, archivos = [], respuest
     consentimiento: {
       aceptado: true,
       aceptadoEnCliente: submittedAtClient,
-      avisoVersion: '2026-07',
+      avisoVersion: '2026-11',
       finalidades: ['atencion-clinica'],
     },
     // La regla del reactivo 9 del PHQ-9 se recalcula aquí para que ningún envío

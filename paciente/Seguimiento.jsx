@@ -24,7 +24,7 @@ export default function Seguimiento({hc,cambiar,irAMotivos}) {
   return <>
     <p className="pc-paso-intro">Hoy revisaremos cómo sigues con el problema que escribiste: <strong>{hc.motivo}</strong>.</p>
     <MedidaSeguimiento hc={hc} cambiar={cambiar} subsecuente/>
-    {preguntasDeSeguimiento(s).map(q=>q.opciones
+    {preguntasDeSeguimiento(s,temaPrincipal(hc)).map(q=>q.opciones
       ? <GrupoOpciones key={q.id} id={'seguimiento-'+q.id} etiqueta={q.pregunta} requerido={!!q.requerida}
           opciones={q.opciones} valor={s[q.id]} onChange={v=>cambiar(q.id==='nuevosSintomas' && v!=='si' ? {nuevosSintomas:v,detalleNuevo:''} : {[q.id]:v})}/>
       : <CampoTexto key={q.id} id={'seguimiento-'+q.id} etiqueta={q.pregunta} placeholder={q.ejemplo} area maxLength={3000}

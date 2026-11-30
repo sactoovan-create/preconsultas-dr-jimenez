@@ -6,7 +6,7 @@ import { MRS_IDS, pasosPara, validarPaso, alertaUrgente } from '../core/preconsu
 import { cuestionariosSugeridos, insertarPasosCuestionarios } from '../core/cuestionarios/index.js';
 import { profundizacionesSugeridas, filtrarProfundizacionesActivas } from '../core/profundos/index.js';
 import { invitacionCitaDesdeHash, invitacionDelBorrador } from '../core/invitacionCita.js';
-import { cargarIntentoEnvio, guardarAdjuntosIntento, trasladarIntentoAContinuacion, borrarIntentoEnvio } from '../core/intentoEnvio.js';
+import { cargarIntentoEnvio, guardarAdjuntosIntento, trasladarIntentoAContinuacion, borrarIntentoEnvio, continuacionDelOrigen, separarOrigen } from '../core/intentoEnvio.js';
 import { construirRegistro } from '../core/registroPreconsulta.js';
 import { resumenLectura } from '../core/lecturaRespuesta.js';
 
@@ -117,4 +117,29 @@ test('invitaciones y continuaciones aíslan folios, estudios y escrituras tardí
   trasladarIntentoAContinuacion(porCita.respuestaId,'privada',storage);
   assert.equal(cargar('continuar:privada').respuestaId,porCita.respuestaId);
   assert.notEqual(cargar('').respuestaId,porCita.respuestaId);
+  assert.equal(continuacionDelOrigen('cita:'+inv,storage),'privada');
+  const recuperado=cargar('continuar:privada');
+  const archivo={nombre:'sintetico.pdf',path:recuperado.estudiosFolder+'/qa.pdf',size:1024};
+  guardarAdjuntosIntento([archivo],storage,recuperado.respuestaId);
+  separarOrigen('cita:'+inv,storage);
+  const siguiente=cargar('cita:'+inv);
+  assert.notEqual(siguiente.respuestaId,recuperado.respuestaId);
+  assert.deepEqual(siguiente.adjuntos,[]);
+  assert.equal(continuacionDelOrigen('cita:'+inv,storage),'');
+  const privado=cargar('continuar:privada');
+  assert.deepEqual(privado.adjuntos,[archivo]);
+  assert.equal(privado.respuestaId,recuperado.respuestaId);
+  borrarIntentoEnvio(storage,privado.respuestaId);
+  assert.deepEqual(cargar('continuar:privada').adjuntos,[]);
+});
+
+test('el registro guarda número de expediente y solo las preguntas del síntoma elegido, distinguiendo cero de ausencia',()=>{
+  const s={...base.seguimientoActual,diasConMolestia7:'0',impacto7:'sin_cambio',detalle_climaterio:'Por la noche',detalle_mama:'no corresponde'};
+  const registro=enviar({...base,numeroExpediente:'123',seguimientoActual:s});
+  assert.equal(registro.paciente.numeroExpediente,'123');
+  assert.ok(!('numeroExpediente' in registro.autoReporte.hc));
+  assert.deepEqual(registro.autoReporte.seguimiento.respuestas.filter(r=>r.id.startsWith('detalle_')).map(r=>r.respuesta),['Por la noche']);
+  assert.equal(registro.autoReporte.seguimiento.respuestas.find(r=>r.id==='diasConMolestia7').respuesta,'0 días');
+  assert.ok(!('diasConMolestia7' in enviar(base).autoReporte.seguimiento));
+  assert.ok(!('numeroExpediente' in enviar({...base,visitaSeguimiento:false,numeroExpediente:'123'}).paciente));
 });

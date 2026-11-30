@@ -1,13 +1,13 @@
 {
-  "formulario": "2026.11.2",
+  "formulario": "2026.11.3",
   "alcance": "Captura base, 11 dominios de síntomas, entrevista dirigida, módulos complementarios y cuestionarios validados; excluye consentimiento, honeypot y controles de navegación. No es conteo de preguntas obligatorias ni certificación clínica.",
   "conteo": {
-    "controlesBase": 55,
+    "controlesBase": 56,
     "mrs": 11,
     "entrevistaDirigida": 76,
     "complementarias": 38,
     "validados": 45,
-    "seguimiento": 12,
+    "seguimiento": 23,
     "pendientesLicencia": 4
   },
   "base": [
@@ -16,7 +16,7 @@
       "control": "CampoTexto",
       "id": "nombre",
       "archivo": "PreConsulta.jsx",
-      "linea": 540,
+      "linea": 542,
       "valor": "{dem.nombre}"
     },
     {
@@ -24,7 +24,7 @@
       "control": "CampoNumero",
       "id": "edad",
       "archivo": "PreConsulta.jsx",
-      "linea": 541,
+      "linea": 543,
       "valor": "{dem.edad}"
     },
     {
@@ -32,7 +32,7 @@
       "control": "CampoTexto",
       "id": "telefono",
       "archivo": "PreConsulta.jsx",
-      "linea": 542,
+      "linea": 544,
       "valor": "{hc.telefono}"
     },
     {
@@ -40,7 +40,7 @@
       "control": "CampoTexto",
       "id": "correo",
       "archivo": "PreConsulta.jsx",
-      "linea": 543,
+      "linea": 545,
       "valor": "{hc.correo}"
     },
     {
@@ -48,15 +48,23 @@
       "control": "GrupoOpciones",
       "id": "visitaSeguimiento",
       "archivo": "PreConsulta.jsx",
-      "linea": 545,
+      "linea": 547,
       "valor": "{hc.visitaSeguimiento}"
+    },
+    {
+      "etiqueta": "Número de expediente del consultorio (si lo conoces)",
+      "control": "CampoTexto",
+      "id": "numeroExpediente",
+      "archivo": "PreConsulta.jsx",
+      "linea": 553,
+      "valor": "{hc.numeroExpediente}"
     },
     {
       "etiqueta": "Calle y número (opcional)",
       "control": "CampoTexto",
       "id": "dom_calle_numero",
       "archivo": "PreConsulta.jsx",
-      "linea": 555,
+      "linea": 561,
       "valor": "{hc.dom_calle_numero}"
     },
     {
@@ -64,7 +72,7 @@
       "control": "CampoTexto",
       "id": "dom_colonia",
       "archivo": "PreConsulta.jsx",
-      "linea": 556,
+      "linea": 562,
       "valor": "{hc.dom_colonia}"
     },
     {
@@ -72,7 +80,7 @@
       "control": "CampoTexto",
       "id": "dom_cp",
       "archivo": "PreConsulta.jsx",
-      "linea": 557,
+      "linea": 563,
       "valor": "{hc.dom_cp}"
     },
     {
@@ -80,7 +88,7 @@
       "control": "CampoTexto",
       "id": "dom_municipio",
       "archivo": "PreConsulta.jsx",
-      "linea": 558,
+      "linea": 564,
       "valor": "{hc.dom_municipio}"
     },
     {
@@ -88,7 +96,7 @@
       "control": "CampoSelect",
       "id": "dom_estado",
       "archivo": "PreConsulta.jsx",
-      "linea": 559,
+      "linea": 565,
       "valor": "{hc.dom_estado}"
     },
     {
@@ -96,7 +104,7 @@
       "control": "CampoTexto",
       "id": "motivo",
       "archivo": "PreConsulta.jsx",
-      "linea": 569,
+      "linea": 575,
       "valor": "{hc.motivo}"
     },
     {
@@ -104,7 +112,7 @@
       "control": "GrupoMultiple",
       "id": "temasConsulta",
       "archivo": "PreConsulta.jsx",
-      "linea": 570,
+      "linea": 576,
       "valor": "{hc.temasConsulta}"
     },
     {
@@ -112,7 +120,7 @@
       "control": "GrupoMultiple",
       "id": "senalesUrgencia",
       "archivo": "PreConsulta.jsx",
-      "linea": 638,
+      "linea": 644,
       "valor": "{hc.senalesUrgencia}"
     },
     {
@@ -120,7 +128,7 @@
       "control": "GrupoOpciones",
       "id": "etapaReproductiva",
       "archivo": "PreConsulta.jsx",
-      "linea": 647,
+      "linea": 653,
       "valor": "{hc.etapaReproductiva}"
     },
     {
@@ -128,7 +136,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 648,
+      "linea": 654,
       "valor": "{hc.ultimaMenstruacion}"
     },
     {
@@ -136,7 +144,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 649,
+      "linea": 655,
       "valor": "{hc.anticonceptivo}"
     },
     {
@@ -144,7 +152,7 @@
       "control": "GrupoMultiple",
       "id": "sangradoTipos",
       "archivo": "PreConsulta.jsx",
-      "linea": 657,
+      "linea": 663,
       "valor": "{hc.sangradoTipos}"
     },
     {
@@ -152,7 +160,7 @@
       "control": "GrupoOpciones",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 673,
+      "linea": 679,
       "valor": "{hc.sangradoAhora}"
     },
     {
@@ -160,7 +168,7 @@
       "control": "CampoNumero",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 675,
+      "linea": 681,
       "valor": "{hc.sangradoDuracionDias}"
     },
     {
@@ -168,7 +176,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 676,
+      "linea": 682,
       "valor": "{hc.sangradoDesde}"
     },
     {
@@ -176,7 +184,7 @@
       "control": "EscalaNumerica",
       "id": "dolorIntensidad",
       "archivo": "PreConsulta.jsx",
-      "linea": 685,
+      "linea": 691,
       "valor": "{dolor.intensidad}"
     },
     {
@@ -184,7 +192,7 @@
       "control": "GrupoOpciones",
       "id": "dolorInicio",
       "archivo": "PreConsulta.jsx",
-      "linea": 686,
+      "linea": 692,
       "valor": "{dolor.inicio}"
     },
     {
@@ -192,7 +200,7 @@
       "control": "CampoNumero",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 693,
+      "linea": 699,
       "valor": "{dolor.meses}"
     },
     {
@@ -200,7 +208,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 694,
+      "linea": 700,
       "valor": "{dolor.localizacion}"
     },
     {
@@ -208,7 +216,7 @@
       "control": "GrupoMultiple",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 696,
+      "linea": 702,
       "valor": "{dolor.asociados}"
     },
     {
@@ -216,7 +224,7 @@
       "control": "GrupoOpciones",
       "id": "reglasRegulares",
       "archivo": "PreConsulta.jsx",
-      "linea": 717,
+      "linea": 723,
       "valor": "{hc.reglasRegulares}"
     },
     {
@@ -224,7 +232,7 @@
       "control": "CampoNumero",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 724,
+      "linea": 730,
       "valor": "{hc.edadMenarca}"
     },
     {
@@ -232,7 +240,7 @@
       "control": "CampoNumero",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 726,
+      "linea": 732,
       "valor": "{hc.diasEntreReglas}"
     },
     {
@@ -240,7 +248,7 @@
       "control": "GrupoMultiple",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 728,
+      "linea": 734,
       "valor": "{hc.cambiosAndrogenicos}"
     },
     {
@@ -248,7 +256,7 @@
       "control": "GrupoMultiple",
       "id": "sintomasUrinarios",
       "archivo": "PreConsulta.jsx",
-      "linea": 748,
+      "linea": 754,
       "valor": "{hc.sintomasUrinarios}"
     },
     {
@@ -256,7 +264,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 756,
+      "linea": 762,
       "valor": "{hc.urinarioDetalle}"
     },
     {
@@ -264,7 +272,7 @@
       "control": "GrupoMultiple",
       "id": "molestiasIntimas",
       "archivo": "PreConsulta.jsx",
-      "linea": 764,
+      "linea": 770,
       "valor": "{hc.molestiasIntimas}"
     },
     {
@@ -272,7 +280,7 @@
       "control": "GrupoMultiple",
       "id": "sintomasMama",
       "archivo": "PreConsulta.jsx",
-      "linea": 777,
+      "linea": 783,
       "valor": "{hc.sintomasMama}"
     },
     {
@@ -280,7 +288,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 784,
+      "linea": 790,
       "valor": "{hc.mamaDetalle}"
     },
     {
@@ -288,7 +296,7 @@
       "control": "GrupoOpciones",
       "id": "objetivoReproductivo",
       "archivo": "PreConsulta.jsx",
-      "linea": 790,
+      "linea": 796,
       "valor": "{hc.objetivoReproductivo}"
     },
     {
@@ -296,7 +304,7 @@
       "control": "CampoNumero",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 798,
+      "linea": 804,
       "valor": "{hc.mesesBuscandoEmbarazo}"
     },
     {
@@ -304,7 +312,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 800,
+      "linea": 806,
       "valor": "{hc.anticonceptivo}"
     },
     {
@@ -312,7 +320,7 @@
       "control": "GrupoMultiple",
       "id": "antecedentes",
       "archivo": "PreConsulta.jsx",
-      "linea": 830,
+      "linea": 836,
       "valor": "{hc.antecedentesSeleccionados}"
     },
     {
@@ -320,7 +328,7 @@
       "control": "CampoNumero",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 845,
+      "linea": 851,
       "valor": "{hc.embarazos}"
     },
     {
@@ -328,7 +336,7 @@
       "control": "CampoNumero",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 846,
+      "linea": 852,
       "valor": "{hc.partos}"
     },
     {
@@ -336,7 +344,7 @@
       "control": "CampoNumero",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 847,
+      "linea": 853,
       "valor": "{hc.cesareas}"
     },
     {
@@ -344,7 +352,7 @@
       "control": "CampoNumero",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 848,
+      "linea": 854,
       "valor": "{hc.abortos}"
     },
     {
@@ -352,7 +360,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 850,
+      "linea": 856,
       "valor": "{hc.cirugias}"
     },
     {
@@ -360,7 +368,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 851,
+      "linea": 857,
       "valor": "{hc.medicamentos}"
     },
     {
@@ -368,7 +376,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 852,
+      "linea": 858,
       "valor": "{hc.alergias}"
     },
     {
@@ -376,7 +384,7 @@
       "control": "GrupoOpciones",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 853,
+      "linea": 859,
       "valor": "{hc.tabacoEstado}"
     },
     {
@@ -384,7 +392,7 @@
       "control": "GrupoOpciones",
       "id": "tieneCuelloUterino",
       "archivo": "PreConsulta.jsx",
-      "linea": 867,
+      "linea": 873,
       "valor": "{hc.tieneCuelloUterino}"
     },
     {
@@ -392,7 +400,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 874,
+      "linea": 880,
       "valor": "{hc.ultimoPapFecha}"
     },
     {
@@ -400,7 +408,7 @@
       "control": "GrupoOpciones",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 875,
+      "linea": 881,
       "valor": "{hc.ultimoPapResultado}"
     },
     {
@@ -408,7 +416,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 885,
+      "linea": 891,
       "valor": "{hc.ultimaMastografiaFecha}"
     },
     {
@@ -416,7 +424,7 @@
       "control": "GrupoOpciones",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 886,
+      "linea": 892,
       "valor": "{hc.ultimaMastografiaResultado}"
     },
     {
@@ -424,7 +432,7 @@
       "control": "GrupoMultiple",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 894,
+      "linea": 900,
       "valor": "{hc.cancerFamiliarTipos}"
     },
     {
@@ -432,7 +440,7 @@
       "control": "CampoTexto",
       "id": null,
       "archivo": "PreConsulta.jsx",
-      "linea": 907,
+      "linea": 913,
       "valor": "{hc.cancerFamiliarDetalle}"
     },
     {
@@ -440,7 +448,7 @@
       "control": "CampoSelect",
       "id": "canalReserva",
       "archivo": "PreConsulta.jsx",
-      "linea": 942,
+      "linea": 948,
       "valor": "{atribucion.booking_channel}"
     },
     {
@@ -448,7 +456,7 @@
       "control": "CampoSelect",
       "id": "fuenteDeclarada",
       "archivo": "PreConsulta.jsx",
-      "linea": 944,
+      "linea": 950,
       "valor": "{atribucion.patient_reported_source}"
     }
   ],
@@ -3856,6 +3864,70 @@
       "pregunta": "Volver a contestar la escala de menopausia para comparar mis síntomas con la visita anterior."
     },
     {
+      "id": "diasConMolestia7",
+      "pregunta": "De los últimos 7 días, ¿cuántos días notaste esta molestia?",
+      "opciones": [
+        {
+          "valor": "0",
+          "etiqueta": "0 días"
+        },
+        {
+          "valor": "1",
+          "etiqueta": "1 día"
+        },
+        {
+          "valor": "2",
+          "etiqueta": "2 días"
+        },
+        {
+          "valor": "3",
+          "etiqueta": "3 días"
+        },
+        {
+          "valor": "4",
+          "etiqueta": "4 días"
+        },
+        {
+          "valor": "5",
+          "etiqueta": "5 días"
+        },
+        {
+          "valor": "6",
+          "etiqueta": "6 días"
+        },
+        {
+          "valor": "7",
+          "etiqueta": "7 días"
+        },
+        {
+          "valor": "no_se",
+          "etiqueta": "No lo recuerdo"
+        }
+      ]
+    },
+    {
+      "id": "impacto7",
+      "pregunta": "En esos 7 días, ¿qué cambió en tus actividades por esta molestia?",
+      "opciones": [
+        {
+          "valor": "sin_cambio",
+          "etiqueta": "Pude hacer mis actividades habituales"
+        },
+        {
+          "valor": "adapte",
+          "etiqueta": "Tuve que adaptar algunas actividades"
+        },
+        {
+          "valor": "suspendi",
+          "etiqueta": "Dejé de hacer alguna actividad"
+        },
+        {
+          "valor": "no_se",
+          "etiqueta": "No estoy segura"
+        }
+      ]
+    },
+    {
       "id": "evolucion",
       "pregunta": "Desde la última consulta, ¿cómo ha cambiado este problema?",
       "requerida": true,
@@ -3947,6 +4019,51 @@
     {
       "id": "cambiosSalud",
       "pregunta": "¿Hubo algún cambio en tus medicamentos, alergias o salud que debamos conocer?"
+    },
+    {
+      "id": "detalle_dolor",
+      "pregunta": "En la última semana, ¿cuándo apareció el dolor y qué te ayudó a aliviarlo?",
+      "tema": "dolor"
+    },
+    {
+      "id": "detalle_sangrado",
+      "pregunta": "En la última semana, ¿qué días sangraste y cómo cambió la cantidad respecto a lo habitual?",
+      "tema": "sangrado"
+    },
+    {
+      "id": "detalle_urinario",
+      "pregunta": "En la última semana, ¿en qué momentos notaste escapes, urgencia o dificultad para vaciar la vejiga?",
+      "tema": "urinario"
+    },
+    {
+      "id": "detalle_climaterio",
+      "pregunta": "En la última semana, ¿en qué momentos del día o de la noche te afectó más el síntoma que elegiste?",
+      "tema": "climaterio"
+    },
+    {
+      "id": "detalle_intimidad",
+      "pregunta": "En la última semana, ¿cuándo apareció la molestia íntima y qué cambió respecto a antes? Puedes dejarlo para la consulta.",
+      "tema": "intimidad"
+    },
+    {
+      "id": "detalle_ciclos",
+      "pregunta": "Desde la última consulta, ¿cuándo empezó tu última regla y qué cambio notaste en tus ciclos?",
+      "tema": "ciclos"
+    },
+    {
+      "id": "detalle_mama",
+      "pregunta": "Desde la última consulta, ¿qué cambio notaste en la mama y de qué lado?",
+      "tema": "mama"
+    },
+    {
+      "id": "detalle_vulvar",
+      "pregunta": "En la última semana, ¿en qué zona notaste la molestia vulvar y qué la empeoró o alivió?",
+      "tema": "vulvar"
+    },
+    {
+      "id": "detalle_piso-pelvico",
+      "pregunta": "En la última semana, ¿al hacer qué actividades notaste presión, pesadez o sensación de bulto?",
+      "tema": "piso-pelvico"
     }
   ],
   "pendientesLicencia": [

@@ -33,6 +33,17 @@ test('los componentes reales muestran una sola elección por prioridad y permite
     assert.equal((escala.match(/class="pc-mrs-fila"/g)||[]).length,11);
     assert.ok(!escala.includes('De estas molestias, ¿cuál te gustaría mejorar primero?'));
     assert.ok(pantalla(repetir,'envio',{mrs_bochornos:0}).includes('Elegiste repetirla'));
+    const {default:Detalle}=await vite.ssrLoadModule('/DetallePreconsulta.jsx');
+    const {construirRegistro}=await vite.ssrLoadModule('/core/registroPreconsulta.js');
+    const r=construirRegistro({hc:{...seguimiento,seguimientoActual:{...seguimiento.seguimientoActual,impacto7:'adapte'}},mrs:{},dolor:{}},null);
+    const detalle=renderToStaticMarkup(React.createElement(PacienteProvider,{persistirTrabajo:false},
+      React.createElement(Detalle,{r,tab:'resumen'})));
+    assert.ok(detalle.includes('Evolución desde la última consulta'));
+    assert.ok(detalle.includes('Tuve que adaptar algunas actividades'));
+    const {default:SubirEstudios}=await vite.ssrLoadModule('/paciente/SubirEstudios.jsx');
+    const pendiente=renderToStaticMarkup(React.createElement(SubirEstudios,{folder:'qa',pendientesIniciales:['pendiente.pdf']}));
+    assert.ok(pendiente.includes('La carga quedó interrumpida'));
+    assert.ok(pendiente.includes('Quitar pendiente.pdf'));
   } finally {
     await vite.close();
   }

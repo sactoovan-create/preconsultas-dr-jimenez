@@ -68,6 +68,7 @@ const SubirEstudios = forwardRef(function SubirEstudios(
     habilitado = false,
     bloqueado = false,
     archivosIniciales = [],
+    pendientesIniciales = [],
     onEstadoCambio,
   },
   ref,
@@ -80,14 +81,17 @@ const SubirEstudios = forwardRef(function SubirEstudios(
       estado: 'verificando',
       resultado,
       file: null,
-    }));
+    })).concat(pendientesIniciales.map((nombre, i) => ({
+      id:'interrumpido-'+i, nombre, estado:'error', requiereSeleccion:true,
+      detalle:'La carga quedó interrumpida. Quita esta entrada y vuelve a elegir el archivo.',
+    })));
   }
   const [items, setItems] = useState(inicialesRef.current);
   const itemsRef = useRef(inicialesRef.current);
   const subidasRef = useRef(new Map());
   const colaRef = useRef(Promise.resolve());
   const vivoRef = useRef(true);
-  const [decision, setDecision] = useState(() => (archivosIniciales.length ? 'si' : null));
+  const [decision, setDecision] = useState(() => (inicialesRef.current.length ? 'si' : null));
   const [aviso, setAviso] = useState('');
 
   const subiendo = items.some((i) => ['en_cola', 'subiendo', 'verificando'].includes(i.estado));
@@ -177,6 +181,7 @@ const SubirEstudios = forwardRef(function SubirEstudios(
       errores,
       decision,
       archivos: itemsPersistibles.map((i) => i.resultado),
+      pendientesSeleccion: items.filter(i => !i.resultado).map(i => i.nombre),
     });
   }, [decision, errores, items, listos, onEstadoCambio, pendientes, subiendo]);
 
@@ -285,6 +290,9 @@ const SubirEstudios = forwardRef(function SubirEstudios(
         throw fallo;
       }
       const listosActuales = actuales.filter((item) => item.estado === 'listo' && item.resultado);
+      if (listosActuales.length !== actuales.length) {
+        throw Object.assign(new Error('Espera a que termine la verificación de todos tus estudios.'), {code:'estudios'});
+      }
       if (listosActuales.length) {
         cambiarItems((lista) => lista.map((item) => (
           item.estado === 'listo' && item.resultado
@@ -316,7 +324,7 @@ const SubirEstudios = forwardRef(function SubirEstudios(
                 forzarResubida: definitivo && !!item.file,
                 requiereSeleccion: definitivo && !item.file,
               }
-              : item
+              : item.estado === 'verificando' ? {...item, estado:'listo'} : item
           )));
           const fallo = new Error('El almacenamiento no confirmó todos los estudios. Reintenta o quita el que indique error.');
           fallo.code = 'estudios';

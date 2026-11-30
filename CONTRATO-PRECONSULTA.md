@@ -555,3 +555,10 @@ autoritativa de recepción en `creado`. Define una **política de retención** e
 ERP (la fuente final).
 Antes de abrir el enlace al público, agrega protección anti-abuso al envío
 (captcha tipo Cloudflare Turnstile) además del tope de tamaño ya presente.
+
+## Seguimientos sin cuenta (formulario 2026.11.3)
+Solo en una visita de seguimiento se envía `paciente.numeroExpediente` (cadena de dígitos del expediente del ERP o null). No es el folio del comprobante ni un identificador de Huli. El ERP coteja nombre compatible, celular y correo únicos de la ficha activa y el número exacto, o una invitación válida de esa cita si no se declaró número. Una discrepancia no impide entregar el cuestionario: se revisa en privado, sin mostrar resultados de búsqueda a la paciente. Los contactos declarados no autentican ni dan acceso al expediente.
+
+`autoReporte.seguimiento` conserva intensidad y evolución; agrega las respuestas opcionales `diasConMolestia7`, `impacto7` y el detalle del tema elegido. No responder no equivale a cero. Las respuestas son autorreporte, no una puntuación diagnóstica.
+
+El enlace de continuación recupera la entrevista, no transporta archivos ni credenciales. Los comprobantes de estudios se revalidan en la misma pestaña y carpeta. En otro teléfono hay que volver a elegir los archivos. Un fallo al insertar la respuesta no debe borrar objetos verificados. Publicar el consumidor del ERP antes que el portal y verificar una entrega ficticia completa antes de usar con pacientes.

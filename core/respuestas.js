@@ -121,10 +121,32 @@ export async function clientePacienteSupabase() { return clientePublico(); }
 /** Cliente de Supabase compartido (lo reutiliza el buzón de estudios). */
 export async function clienteSupabase() { return cliente(); }
 
+// Un duplicado demuestra que existe el folio, no que contenga los archivos que
+// ahora muestra el teléfono. Solo confirmamos el reintento de los mismos datos.
+const huellasEnMemoria = new Map();
+async function huellaEnvio(c) {
+  if (!globalThis.crypto?.subtle) return '';
+  const campos = [c.paciente, c.autoReporte, c.atribucion, c.estudiosFolder, c.adjuntos, c.estudiosDeclaracion, c.invitacionCita, c.consentimiento?.avisoVersion];
+  const json = JSON.stringify(campos, (_,v) => v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v);
+  const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(json));
+  return Array.from(new Uint8Array(hash), n=>n.toString(16).padStart(2,'0')).join('');
+}
+function recordarIntento(id, huella) {
+  const key = 'drj_recibo_'+id;
+  let previa = huellasEnMemoria.get(id) || '';
+  try { previa = globalThis.sessionStorage?.getItem(key) || previa; } catch { /* memoria solamente */ }
+  const siguiente = previa && previa !== huella ? 'ambiguo' : huella;
+  huellasEnMemoria.set(id,siguiente);
+  try { globalThis.sessionStorage?.setItem(key,siguiente); } catch { /* memoria solamente */ }
+  return !!huella && previa === huella;
+}
+
 async function guardarEnSupabase(registro) {
   const sb = await clientePublico();
   const { id: idSolicitado, creado: _creadoLocal, ...contenido } = registro;
   const id = idSolicitado || nuevaRespuestaId();
+  const mismoReintento = recordarIntento(id, await huellaEnvio(contenido));
   const { error } = await sb
     .from('respuestas')
     // `creado` usa el default `now()` de PostgreSQL. El reloj del teléfono queda
@@ -133,8 +155,10 @@ async function guardarEnSupabase(registro) {
     .insert({ id, contenido, nombre: contenido.paciente?.nombre || null });
   // Si el primer INSERT sí llegó pero se perdió la respuesta de red, el reintento
   // usa el mismo UUID. La colisión de la llave primaria confirma que ya se guardó.
-  const yaGuardada = error?.code === '23505'
-    && /respuestas_pkey|duplicate key/i.test(`${error.message || ''} ${error.details || ''}`);
+  const colisionFolio = error?.code === '23505'
+    && /\brespuestas_pkey\b/i.test(`${error.message || ''} ${error.details || ''}`);
+  const yaGuardada = colisionFolio && mismoReintento;
+  if (colisionFolio && !yaGuardada) throw Object.assign(new Error('El folio ya existe, pero no pudimos confirmar que contenga esta versión del cuestionario y los archivos.'), {code:'folio_distinto'});
   if (error && !yaGuardada) throw error;
   // La clave anon solo puede insertar; no puede leer la fila insertada. El id
   // estable permite reintentar sin fabricar respuestas duplicadas.

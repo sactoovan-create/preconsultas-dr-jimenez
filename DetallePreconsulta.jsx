@@ -73,6 +73,10 @@ export default function DetallePreconsulta({ r, onEliminar, eliminando, tab, set
   const hc = r.autoReporte?.hc || {};
   const entrevista = entrevistaDelEnvio(r.autoReporte || {});
   const historia = gruposHistoria(hc, r.autoReporte?.dolor, entrevista);
+  const medicion = r.autoReporte?.seguimiento || r.autoReporte?.lineaBaseSeguimiento;
+  const seguimiento = medicion?.version === 1 && Array.isArray(medicion.respuestas)
+    ? [{id:'seguimiento',titulo:r.autoReporte?.seguimiento ? 'Evolución desde la última consulta' : 'Medición inicial de síntomas',
+        respuestas:medicion.respuestas.filter(f=>typeof f?.pregunta==='string' && typeof f.respuesta==='string')}] : [];
   const ruteo = useMemo(() => { try { return ruteoDesdeRespuesta(r); } catch (_) { return null; } }, [r]);
   const sugeridos = (ruteo?.instrumentosSugeridos || []).filter(s => INSTRUMENTOS.some(i => i.id === s.instrumento && i.estado === 'activo'));
   const abrir = (destino = 'resumen') => { setTab('instrumentos'); ctx.irA(destino); };
@@ -86,7 +90,7 @@ export default function DetallePreconsulta({ r, onEliminar, eliminando, tab, set
   const medicamentos = [...historia, ...entrevista].flatMap(g => g.respuestas).filter(f => ['medicamentos', 'alergias', 'metabolicoTratamiento'].includes(f.id));
   const antecedentes = historia.flatMap(g => g.respuestas).filter(f =>
     f.id === 'antecedentesSeleccionados' || (['enfDiabetes', 'enfHipertension', 'enfTiroides', 'enfTrombosis', 'enfCorazon', 'enfHepatica', 'enfRenal', 'cancerMamaPersonal', 'cancerGinecologicoPersonal'].includes(f.id) && hc[f.id] === true));
-  const grupos = [...entrevista, ...historia].map(g => ({ ...g, respuestas: g.respuestas.filter(f => (f.pregunta + ' ' + f.respuesta).toLocaleLowerCase('es').includes(filtroRespuesta.toLocaleLowerCase('es'))) })).filter(g => g.respuestas.length);
+  const grupos = [...seguimiento, ...entrevista, ...historia].map(g => ({ ...g, respuestas: g.respuestas.filter(f => (f.pregunta + ' ' + f.respuesta).toLocaleLowerCase('es').includes(filtroRespuesta.toLocaleLowerCase('es'))) })).filter(g => g.respuestas.length);
   const consentimiento = typeof r.consentimiento === 'object' ? r.consentimiento?.aceptado : r.consentimiento;
   return <article className="resp-record">
     <div className="resp-tabs" role="tablist" aria-label="Información de la preconsulta">
@@ -97,6 +101,7 @@ export default function DetallePreconsulta({ r, onEliminar, eliminando, tab, set
       {lectura.alertas.length > 0 && <section className="resp-alerts"><h3><AlertTriangle size={17} />Alertas reportadas · por revisar</h3><ul>{lectura.alertas.map((a, i) => <li key={i}>{a.mensaje}<small title={a.fuente}>{fuenteLegible(a.fuente)}</small></li>)}</ul></section>}
       <section className="resp-sec resp-motive"><h3>Motivo de consulta</h3><p>{lectura.motivo}</p>{lectura.temas.length > 0 && <div className="resp-tags">{lectura.temas.map(t => <span className="resp-tag" key={t}>{t}</span>)}</div>}</section>
       {entrevista.filter(g => g.id === 'motivo').map(g => <BloqueRespuestas key={g.id} grupo={{ ...g, titulo: 'Prioridad de la paciente' }} />)}
+      {seguimiento.map(g => <BloqueRespuestas key={g.id} grupo={g} />)}
       <section className="resp-sec"><h3>Medicamentos y alergias</h3><dl className="resp-facts">{['medicamentos', 'alergias', ...(medicamentos.some(f => f.id === 'metabolicoTratamiento') ? ['metabolicoTratamiento'] : [])].map(id => <div key={id}><dt>{id === 'medicamentos' ? 'Medicamentos' : id === 'alergias' ? 'Alergias' : 'Tratamiento metabólico reportado'}</dt><dd>{medicamentos.find(f => f.id === id)?.respuesta || 'No registrado'}</dd></div>)}</dl></section>
       {antecedentes.length > 0 && <BloqueRespuestas grupo={{ titulo: 'Antecedentes destacados del autorreporte', respuestas: antecedentes }} />}
       <div className="resp-summary-pair">

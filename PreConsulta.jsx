@@ -114,21 +114,21 @@ const ANTECEDENTE_CAMPO = {
 
 const BORRADOR = 'drj_preconsulta_borrador_v3';
 const BORRADOR_VIGENCIA_MS = 4 * 60 * 60 * 1000;
-function leerBorrador(ambito) {
+function leerBorrador(ambito, folio) {
   try {
     const valor = JSON.parse(sessionStorage.getItem(BORRADOR) || 'null');
     if (!valor || Date.now() - Number(valor.guardadoEn || 0) > BORRADOR_VIGENCIA_MS) {
       sessionStorage.removeItem(BORRADOR);
       return null;
     }
-    return (valor.ambito || '') === ambito ? valor : null;
+    return (valor.ambito || '') === ambito && (!folio || !valor.folio || valor.folio === folio) ? valor : null;
   } catch (_) { return null; }
 }
 function guardarBorrador(valor) {
   try { sessionStorage.setItem(BORRADOR, JSON.stringify({ ...valor, guardadoEn: Date.now() })); } catch (_) { /* sin almacenamiento de sesión */ }
 }
-function borrarBorrador(ambito) {
-  if (!leerBorrador(ambito)) return;
+export function borrarBorrador(ambito, folio) {
+  if (!leerBorrador(ambito, folio)) return;
   try { sessionStorage.removeItem(BORRADOR); } catch (_) { /* sin almacenamiento de sesión */ }
 }
 
@@ -187,6 +187,7 @@ export default function PreConsulta({
   estudiosEstado = null,
   borradorInicial = null,
   ambito = '',
+  folio = null,
   onGuardarParaDespues = null,
   onBorradorCambio = null,
   guardandoParaDespues = false,
@@ -195,7 +196,7 @@ export default function PreConsulta({
   const { paciente, actualizar, guardarAutoReporte } = usePaciente();
   const dem = paciente.demografia;
   const ar = paciente.autoReporte || {};
-  const borradorRef = useRef(onEnviar ? (borradorInicial || leerBorrador(ambito)) : null);
+  const borradorRef = useRef(onEnviar ? (borradorInicial || leerBorrador(ambito, folio)) : null);
   const borrador = borradorRef.current;
   const [atribucion, setAtribucion] = useState(() => normalizarAtribucion(borrador?.atribucion || atribucionDesdeEnlace()));
   const [mrs, setMrs] = useState(() => ({ ...(ar.mrs || {}), ...(borrador?.mrs || {}) }));
@@ -298,9 +299,9 @@ export default function PreConsulta({
       atribucion,
       formularioVersion: FORMULARIO_VERSION,
     };
-    guardarBorrador(contenido);
+    guardarBorrador({...contenido, folio});
     onBorradorCambio?.(contenido);
-  }, [ambito, atribucion, cuestionariosSeguros, dem.edad, dem.nombre, dolor, hc, mrs, onBorradorCambio, onEnviar, pasoId, profundosSeguros]);
+  }, [ambito, folio, atribucion, cuestionariosSeguros, dem.edad, dem.nombre, dolor, hc, mrs, onBorradorCambio, onEnviar, pasoId, profundosSeguros]);
 
   useEffect(() => {
     if (!pasos.some((p) => p.id === pasoId)) setPasoId(pasos[Math.min(indice, pasos.length - 1)].id);
@@ -438,7 +439,7 @@ export default function PreConsulta({
       : { tiene: false, intensidad: null, meses: null };
     const hcActiva = {
       ...(breve ? Object.fromEntries([
-        'motivo','temasConsulta','telefono','correo','visitaSeguimiento','consultaTipo','seguimientoActual',
+        'motivo','temasConsulta','telefono','correo','numeroExpediente','visitaSeguimiento','consultaTipo','seguimientoActual',
         'senalesUrgencia','etapaReproductiva','ultimaMenstruacion','anticonceptivo','histerectomiaConfirmada',
         'causaAusenciaRegla','edadMenopausiaReportada','entrevistaVersion','consultaPrioridad',
       ].filter(k=>historia[k]!=null).map(k=>[k,historia[k]])) : historia),
@@ -475,6 +476,7 @@ export default function PreConsulta({
   });
 
   const enviar = async () => {
+    if (guardandoParaDespues || enviando) return;
     if (trampaRef.current?.value) return;
     if (Date.now() - inicioRef.current < 2000) {
       setBloqueo('Espera un momento antes de enviar e inténtalo de nuevo.');
@@ -521,7 +523,7 @@ export default function PreConsulta({
         atribucion: normalizarAtribucion(atribucion),
         alertaSeguridad: combinarAlertaSeguridad(alertaUrgente(reporte), reporte),
       });
-      borrarBorrador(ambito);
+      borrarBorrador(ambito, folio);
     } catch (e) {
       setBloqueo((e && e.message) || 'No se pudieron enviar tus respuestas. Inténtalo de nuevo.');
       alertaRef.current?.focus();
@@ -548,6 +550,10 @@ export default function PreConsulta({
             setHc(previa => previa.visitaSeguimiento === v ? previa : aplicarPrioridadIntima(previa, { visitaSeguimiento: v, seguimientoActual: {} }));
             limpiarError();
           }} />
+        {esSeguimiento(hc) && <CampoTexto id="numeroExpediente" etiqueta="Número de expediente del consultorio (si lo conoces)"
+          valor={hc.numeroExpediente} inputMode="numeric" maxLength={18}
+          placeholder="El número que te dio el consultorio" onChange={v=>setH('numeroExpediente',v)} />}
+        {esSeguimiento(hc) && <p className="pc-paso-intro">Usa el correo y el celular registrados en tu expediente. Si no conoces tu número o cambiaste de contacto, puedes enviar tus respuestas; el consultorio revisará la asociación.</p>}
         {(!esSeguimiento(hc) || tieneDatosDomicilio(hc)) && <div className="pc-domicilio">
           <h2 className="pc-subtitulo">Tu domicilio, como aparece en tu INE</h2>
           <p className="pc-paso-intro pc-domicilio-intro">Lo necesitamos por norma sanitaria en caso de que tu receta lo requiera.</p>
@@ -945,7 +951,7 @@ export default function PreConsulta({
               onChange={v => { setAtribucion(p => ({ ...p, patient_reported_source: v })); limpiarError(); }} />
           </div>
         </div>}
-        <button type="button" className="pc-guardar pc-enviar" onClick={enviar} disabled={enviando} aria-busy={enviando}>
+        <button type="button" className="pc-guardar pc-enviar" onClick={enviar} disabled={enviando || guardandoParaDespues} aria-busy={enviando}>
           {enviando ? <LoaderCircle className="pc-boton-cargando" aria-hidden="true" /> : <Send aria-hidden="true" />}
           <span>{onEnviar ? (enviando ? 'Enviando…' : 'Enviar cuestionario y estudios') : 'Guardar respuestas'}</span>
         </button>
@@ -993,12 +999,12 @@ export default function PreConsulta({
             <span>{progreso}%</span>
           </div>
         </div>
-        {onGuardarParaDespues && paso.id !== 'envio' && (
+        {onGuardarParaDespues && (
           <div className="pc-continuar-despues">
             <button
               type="button"
               onClick={() => onGuardarParaDespues(borradorActual())}
-              disabled={guardandoParaDespues}
+              disabled={guardandoParaDespues || enviando || estudiosEstado?.subiendo}
             >
               <Save size={16} aria-hidden="true" />{guardandoParaDespues ? 'Guardando...' : 'Continuar después'}
             </button>
