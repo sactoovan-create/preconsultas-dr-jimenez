@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import { parse } from '@babel/parser';
-import { PREGUNTA_PROBLEMA, PREGUNTA_MOLESTIA, PREGUNTA_TEMA, PREGUNTA_PRIORIDAD, REPETIR_MRS, PREGUNTAS_SEGUIMIENTO } from '../core/seguimiento.js';
+import { PREGUNTA_PROBLEMA, PREGUNTA_MOLESTIA, PREGUNTA_TEMA, PREGUNTA_PRIORIDAD, REPETIR_MRS, POR_SINTOMA, PREGUNTAS_SEGUIMIENTO } from '../core/seguimiento.js';
 import { ENTREVISTA } from '../core/entrevista.js';
 import { MODULOS } from '../core/profundos/index.js';
 import { FORMULARIO_VERSION } from '../core/preconsultaFlow.js';
@@ -34,7 +34,7 @@ const validados = [
   ...csi.ITEMS_B.map(q=>({cuestionario:csi.CLAVE,id:q.id,texto:q.texto,opciones:csi.OPCIONES_B.map(o=>[o.valor,o.etiqueta]),puntua:false,fuente:csi.FUENTE,licencia:'CC BY 4.0; '+csi.CAMBIOS})),
 ];
 const pendientesLicencia = PENDIENTES.map(m=>({clave:m.CLAVE,nombre:m.NOMBRE,estado:m.ESTADO,textoIncluido:false}));
-const seguimiento = [{id:'problema',pregunta:PREGUNTA_PROBLEMA},{id:'tema',pregunta:PREGUNTA_TEMA},{id:'problemaClave',pregunta:PREGUNTA_PRIORIDAD},{id:'molestiaUltimos7Dias',pregunta:PREGUNTA_MOLESTIA},{id:'repetirMrs',pregunta:REPETIR_MRS},...PREGUNTAS_SEGUIMIENTO];
+const seguimiento = [{id:'problema',pregunta:PREGUNTA_PROBLEMA},{id:'tema',pregunta:PREGUNTA_TEMA},{id:'problemaClave',pregunta:PREGUNTA_PRIORIDAD},{id:'molestiaUltimos7Dias',pregunta:PREGUNTA_MOLESTIA},{id:'repetirMrs',pregunta:REPETIR_MRS},...PREGUNTAS_SEGUIMIENTO,...Object.entries(POR_SINTOMA).map(([tema,q])=>({...q,tema}))];
 const inventario = { formulario:FORMULARIO_VERSION, alcance:'Captura base, 11 dominios de síntomas, entrevista dirigida, módulos complementarios y cuestionarios validados; excluye consentimiento, honeypot y controles de navegación. No es conteo de preguntas obligatorias ni certificación clínica.',
   conteo:{controlesBase:base.length,mrs:mrs.length,entrevistaDirigida:dirigida.length,complementarias:complementarias.length,validados:validados.length,seguimiento:seguimiento.length,pendientesLicencia:pendientesLicencia.length},base,mrs,dirigida,complementarias,validados,seguimiento,pendientesLicencia};
 const salida = new URL('../docs/INVENTARIO-PREGUNTAS-2026-09.json',import.meta.url);

@@ -164,7 +164,7 @@ check('alertaSeguridad sin PHQ-9 (registro anterior): sin cambios y sin clave ph
   assert.equal(alertaPhq9({}), null);
 });
 check('ruteo v6: bandera roja del ítem 9 primero; aviso si falta el ítem 9', () => {
-  assert.equal(RUTEO_VERSION, 6); assert.equal(FORMULARIO_VERSION, '2026.11.2');
+  assert.equal(RUTEO_VERSION, 6); assert.equal(FORMULARIO_VERSION, '2026.11.3');
   const reg = { paciente: { edad: 33 }, autoReporte: { mrs: {}, dolor: { tiene: true, intensidad: 9 }, hc: { temasConsulta: ['dolor'] }, phq9: { version: 1, respuestas: phqCon([0, 0, 0, 0, 0, 0, 0, 0, 1]) } } };
   const rt = instrumentosPara(reg);
   assert.equal(rt.banderas[0].tipo, 'roja'); assert.equal(rt.banderas[0].codigo, 'phq9_item9_positivo'); assert.equal(rt.banderas[0].instrumentoRelacionado, 'phq9');

@@ -13,7 +13,7 @@ const DATOS = {
   especialidad: 'Ginecología',
   contacto: 'drjimenezivan@gmail.com',
   domicilio: 'Hospital Star Médica Tlalnepantla, Consultorio 915, Piso 9, Av. Sor Juana Inés de la Cruz 280, Fracc. Industrial San Lázaro, Tlalnepantla de Baz, Estado de México, C.P. 54033',
-  actualizado: '25 de junio de 2026',
+  actualizado: '27 de noviembre de 2026',
 };
 
 const VERDE = '#1F3A2E';
@@ -49,12 +49,13 @@ export default function AvisoPrivacidad() {
         <Bloque titulo="Qué datos recabamos">
           Cuando respondes el cuestionario previo a tu consulta, recabamos datos de
           identificación y contacto (nombre, edad, teléfono y, si lo proporcionas, correo
-          electrónico) y <strong>datos de salud</strong> (síntomas, antecedentes médicos,
+          electrónico, domicilio y número de expediente) y <strong>datos de salud</strong> (estudios que adjuntes, síntomas, antecedentes médicos,
           ginecológicos y familiares, medicamentos y demás información clínica que decidas
           compartir). Los datos de salud son datos personales sensibles.
         </Bloque>
 
         <Bloque titulo="Para qué los usamos">
+          En los seguimientos, el consultorio coteja tu número de expediente o invitación de cita con tu nombre, correo y celular para agregar tus respuestas a la ficha correcta. Estos datos no permiten consultar el expediente desde el cuestionario.
           Únicamente para tu atención médica: preparar y dar tu consulta, integrar tu
           expediente clínico y darte seguimiento. No los usamos con fines de publicidad ni
           de mercadotecnia, y no los vendemos ni los compartimos con terceros ajenos a tu

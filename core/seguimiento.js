@@ -13,6 +13,8 @@ export const PROBLEMAS = Object.fromEntries(Object.entries({
   dolor: [['dolor_menstrual','Dolor con la regla'], ['dolor_pelvico','Dolor en la pelvis']],
 }).map(([k, v]) => [k, opciones([...v, ['otro','Otro problema de este tema']])]));
 export const PREGUNTAS_SEGUIMIENTO = [
+  {id:'diasConMolestia7', pregunta:'De los últimos 7 días, ¿cuántos días notaste esta molestia?', opciones:opciones([...Array.from({length:8}, (_,n)=>[String(n), n===1?'1 día':n+' días']),['no_se','No lo recuerdo']])},
+  {id:'impacto7', pregunta:'En esos 7 días, ¿qué cambió en tus actividades por esta molestia?', opciones:opciones([['sin_cambio','Pude hacer mis actividades habituales'],['adapte','Tuve que adaptar algunas actividades'],['suspendi','Dejé de hacer alguna actividad'],['no_se','No estoy segura']])},
   {id:'evolucion', pregunta:'Desde la última consulta, ¿cómo ha cambiado este problema?', requerida:true,
     opciones:opciones([['resuelto','Ya se quitó'],['mejor','Estoy mejor'],['igual','Sigo igual'],['peor','Estoy peor'],['variable','Va y viene'],['no_se','No estoy segura']])},
   {id:'tratamiento', pregunta:'¿Qué tratamiento o cuidados probaste desde entonces?', ejemplo:'Escribe el nombre si lo recuerdas. Puedes decir que no usaste ninguno.'},
@@ -24,6 +26,18 @@ export const PREGUNTAS_SEGUIMIENTO = [
   {id:'detalleNuevo', pregunta:'¿Qué molestia apareció y desde cuándo?'},
   {id:'cambiosSalud', pregunta:'¿Hubo algún cambio en tus medicamentos, alergias o salud que debamos conocer?'},
 ];
+// Entrevista de autorreporte, no escalas puntuadas. Solo se abre la del tema principal.
+export const POR_SINTOMA = Object.fromEntries(Object.entries({
+  dolor:'En la última semana, ¿cuándo apareció el dolor y qué te ayudó a aliviarlo?',
+  sangrado:'En la última semana, ¿qué días sangraste y cómo cambió la cantidad respecto a lo habitual?',
+  urinario:'En la última semana, ¿en qué momentos notaste escapes, urgencia o dificultad para vaciar la vejiga?',
+  climaterio:'En la última semana, ¿en qué momentos del día o de la noche te afectó más el síntoma que elegiste?',
+  intimidad:'En la última semana, ¿cuándo apareció la molestia íntima y qué cambió respecto a antes? Puedes dejarlo para la consulta.',
+  ciclos:'Desde la última consulta, ¿cuándo empezó tu última regla y qué cambio notaste en tus ciclos?',
+  mama:'Desde la última consulta, ¿qué cambio notaste en la mama y de qué lado?',
+  vulvar:'En la última semana, ¿en qué zona notaste la molestia vulvar y qué la empeoró o alivió?',
+  'piso-pelvico':'En la última semana, ¿al hacer qué actividades notaste presión, pesadez o sensación de bulto?',
+}).map(([tema,pregunta])=>[tema,{id:'detalle_'+tema,pregunta}]));
 export const esSeguimiento = hc => hc?.visitaSeguimiento === true;
 export function temaPrincipal(hc = {}) {
   const temas = Array.isArray(hc.temasConsulta) ? hc.temasConsulta : [];
@@ -36,8 +50,9 @@ export function seguimientoBreve(hc = {}) {
     && hc.seguimientoActual?.nuevosSintomas !== 'si'
     && (!senales || (Array.isArray(senales) && senales.every(id => id === 'ninguna')));
 }
-export function preguntasDeSeguimiento(actual = {}) {
-  return PREGUNTAS_SEGUIMIENTO.filter(q => q.id !== 'detalleNuevo' || actual.nuevosSintomas === 'si');
+export function preguntasDeSeguimiento(actual = {}, tema = '') {
+  const preguntas = PREGUNTAS_SEGUIMIENTO.filter(q => q.id !== 'detalleNuevo' || actual.nuevosSintomas === 'si');
+  return Object.hasOwn(POR_SINTOMA,tema) ? [...preguntas,POR_SINTOMA[tema]] : preguntas;
 }
 export function capturarSeguimiento(hc = {}) {
   const s = hc.seguimientoActual || {};
@@ -57,7 +72,7 @@ export function capturarSeguimiento(hc = {}) {
     datos.molestiaUltimos7Dias = intensidad;
     datos.respuestas.push({id:'molestiaUltimos7Dias',pregunta:PREGUNTA_MOLESTIA,respuesta:intensidad+' de 10'});
   }
-  if (subsecuente) for (const q of preguntasDeSeguimiento(s)) {
+  if (subsecuente) for (const q of preguntasDeSeguimiento(s,tema)) {
     const valor = typeof s[q.id] === 'string' ? s[q.id].trim().slice(0,3000) : '';
     if (!valor) continue;
     const etiqueta = q.opciones ? q.opciones.find(o => o.valor === valor)?.etiqueta : valor;

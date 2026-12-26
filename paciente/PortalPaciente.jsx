@@ -9,9 +9,9 @@ import {
   Printer,
 } from 'lucide-react';
 import { PacienteProvider } from '../core/PacienteContext.jsx';
-import PreConsulta from '../PreConsulta.jsx';
+import PreConsulta, { borrarBorrador } from '../PreConsulta.jsx';
 import { guardarRespuesta, modoAlmacenamiento, nuevaRespuestaId } from '../core/respuestas.js';
-import { bloqueoEnvioEstudios, eliminarEstudioPaciente } from '../core/estudios.js';
+import { bloqueoEnvioEstudios } from '../core/estudios.js';
 import { AvisoCrisisPhq9 } from './CuestionariosValidados.jsx';
 import { CREDITO } from '../core/marca.js';
 import SubirEstudios from './SubirEstudios.jsx';
@@ -20,6 +20,8 @@ import { construirRegistro } from '../core/registroPreconsulta.js';
 import {
   borrarIntentoEnvio,
   cargarIntentoEnvio,
+  continuacionDelOrigen,
+  separarOrigen,
   trasladarIntentoAContinuacion,
   guardarAdjuntosIntento,
 } from '../core/intentoEnvio.js';
@@ -61,9 +63,21 @@ export default function PortalPaciente() {
   }, []);
   return (
     <PacienteProvider key={hash} persistirTrabajo={false}>
-      <PortalInterno hash={hash} />
+      <EntradaPortal hash={hash} />
     </PacienteProvider>
   );
+}
+
+function EntradaPortal({hash}) {
+  const cita = invitacionCitaDesdeHash(hash);
+  const origen = cita ? 'cita:'+cita : '';
+  const [continuacion, elegir] = useState(() => tokenContinuacionDesdeHash(hash) || cita === 'invalida' ? '' : continuacionDelOrigen(origen));
+  if (continuacion) return <div className="portal portal-centro"><section className="portal-tarjeta-fin">
+    <h1>Hay un cuestionario guardado en esta pestaña</h1>
+    <a className="portal-imprimir-recibo" href={construirEnlaceContinuacion(continuacion)}>Retomar mi cuestionario y mis estudios</a>
+    <button type="button" onClick={() => { separarOrigen(origen); borrarBorrador(origen); elegir(''); }}>Empezar otro cuestionario</button>
+  </section></div>;
+  return <PortalInterno hash={hash}/>;
 }
 
 function PortalInterno({hash}) {
@@ -76,6 +90,7 @@ function PortalInterno({hash}) {
   });
   const [intentoEnvio] = useState(() => cargarIntentoEnvio({ambito}));
   const adjuntosRef = useRef(intentoEnvio.adjuntos || []);
+  const pendientesRef = useRef(intentoEnvio.pendientesSeleccion || []);
   const tokenInicialRef = useRef(tokenInicial);
   const [tokenContinuacion, setTokenContinuacion] = useState(tokenInicialRef.current);
   const [restauracion, setRestauracion] = useState(() => ({
@@ -97,6 +112,7 @@ function PortalInterno({hash}) {
   const estudiosRef = useRef(null);
   const confirmacionRef = useRef(null);
   const temporizadorBorradorRef = useRef(null);
+  const escrituraBorrador = useRef(Promise.resolve());
 
   useEffect(() => {
     const token = tokenInicialRef.current;
@@ -131,8 +147,9 @@ function PortalInterno({hash}) {
 
   const onEstudiosEstado = useCallback((estado) => {
     adjuntosRef.current = estado.archivos;
+    pendientesRef.current = estado.pendientesSeleccion;
     setEstudiosEstado(estado);
-    guardarAdjuntosIntento(estado.archivos, undefined, respuestaId);
+    guardarAdjuntosIntento(estado.archivos, undefined, respuestaId, estado.pendientesSeleccion);
   }, [respuestaId]);
 
   const copiarEnlace = useCallback(async (enlace = enlaceContinuacion) => {
@@ -180,7 +197,7 @@ function PortalInterno({hash}) {
     if (!tokenContinuacion) return;
     clearTimeout(temporizadorBorradorRef.current);
     temporizadorBorradorRef.current = setTimeout(() => {
-      guardarBorradorRemoto(tokenContinuacion, borradorParaContinuar(borrador)).catch(() => {
+      escrituraBorrador.current = escrituraBorrador.current.then(() => guardarBorradorRemoto(tokenContinuacion, borradorParaContinuar(borrador))).catch(() => {
         setMensajeContinuacion('No se pudo actualizar el enlace; tu avance sigue guardado en este dispositivo.');
       });
     }, 900);
@@ -193,6 +210,9 @@ function PortalInterno({hash}) {
       archivos = estudiosFolder && estudiosRef.current
         ? await estudiosRef.current.subirPendientes()
         : [];
+      if (estudiosEstado.decision === 'si' && (!archivos.length || archivos.length !== estudiosEstado.total)) {
+        throw Object.assign(new Error('Aún no están confirmados todos los archivos seleccionados.'), { code:'estudios' });
+      }
       guardarAdjuntosIntento(archivos, undefined, respuestaId);
       const guardado = await guardarRespuesta(construirRegistro(
         { ...datos, invitacionCita },
@@ -202,23 +222,16 @@ function PortalInterno({hash}) {
         estudiosEstado.decision,
       ));
       if (tokenContinuacion) {
+        clearTimeout(temporizadorBorradorRef.current);
+        await escrituraBorrador.current;
         await borrarBorradorRemoto(tokenContinuacion).catch(() => {});
         globalThis.history?.replaceState({}, '', globalThis.location?.pathname || '/');
       }
       borrarIntentoEnvio(undefined, respuestaId);
+      if (intentoEnvio.origen != null) borrarBorrador(intentoEnvio.origen, respuestaId);
       setEnviado(guardado);
     } catch (e) {
-      // Un error estructurado de Supabase confirma que el INSERT fue rechazado y
-      // permite retirar los objetos. Un fallo puro de red es ambiguo: se conservan
-      // los mismos archivos y UUID para que el reintento sea idempotente.
-      const insercionRechazada = e?.code && e.code !== 'estudios';
-      if (archivos.length && insercionRechazada) {
-        await Promise.allSettled(
-          archivos.map((archivo) => eliminarEstudioPaciente(archivo.path)),
-        );
-        guardarAdjuntosIntento([], undefined, respuestaId);
-        estudiosRef.current?.restablecerPendientes();
-      }
+      // Un fallo al guardar las respuestas no invalida archivos ya confirmados.
       // Un problema de configuración del consultorio no se resuelve reintentando:
       // se distingue del fallo de red para no mandar a la paciente a reintentar en
       // vano. El error se lanza con un mensaje claro que PreConsulta muestra junto
@@ -226,6 +239,8 @@ function PortalInterno({hash}) {
       const config = e && e.message && /no est[aá] configurada|not configured/i.test(e.message);
       const msg = e?.code === 'estudios'
         ? `No pudimos enviar uno de tus estudios. ${e.message || 'Quítalo o inténtalo de nuevo.'}`
+        : e?.code === 'folio_distinto'
+        ? 'Ya existe un envío con este folio. No podemos confirmar que incluya tus cambios o todos estos archivos. Contacta al consultorio antes de volver a enviarlo.'
         : archivos.length && !e?.code
         ? 'No pudimos confirmar el envío por un corte de conexión. Tus estudios siguen listos: presiona Enviar nuevamente.'
         : config
@@ -333,7 +348,7 @@ function PortalInterno({hash}) {
           <Link2 aria-hidden="true" />
           <div>
             <b>{mensajeContinuacion || 'Tu cuestionario quedó guardado.'}</b>
-            <span>Vence en {BORRADOR_REMOTO_VIGENCIA_HORAS} horas. Quien tenga el enlace puede abrir tus respuestas; no incluye estudios ni autorización.</span>
+            <span>Vence en {BORRADOR_REMOTO_VIGENCIA_HORAS} horas. Quien tenga el enlace puede abrir tus respuestas. En esta misma pestaña verificaremos tus estudios; en otro dispositivo tendrás que adjuntarlos otra vez. La autorización no se guarda.</span>
             <input value={enlaceContinuacion} readOnly aria-label="Enlace privado para continuar el cuestionario" onFocus={(e) => e.target.select()} />
           </div>
           <button type="button" onClick={() => copiarEnlace()} title="Copiar enlace" aria-label="Copiar enlace privado">
@@ -346,6 +361,7 @@ function PortalInterno({hash}) {
           key={tokenInicialRef.current || 'nuevo'}
           onEnviar={onEnviar}
           ambito={ambito}
+          folio={respuestaId}
           borradorInicial={tokenInicialRef.current ? (restauracion.borrador || {}) : null}
           onGuardarParaDespues={onGuardarParaDespues}
           onBorradorCambio={onBorradorCambio}
@@ -360,6 +376,7 @@ function PortalInterno({hash}) {
                   habilitado={consentimientoAceptado}
                   bloqueado={enviando}
                   archivosIniciales={adjuntosRef.current}
+                  pendientesIniciales={pendientesRef.current}
                   onEstadoCambio={onEstudiosEstado}
                 />
               )

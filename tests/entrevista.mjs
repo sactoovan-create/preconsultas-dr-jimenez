@@ -7,7 +7,7 @@ import { evaluarMenopausia } from '../instruments/menopausia/engine.js';
 
 const ids = CAMPOS_ENTREVISTA.map(q => q.id);
 assert.equal(new Set(ids).size, ids.length, 'IDs de preguntas únicos');
-assert.equal(FORMULARIO_VERSION, '2026.11.2');
+assert.equal(FORMULARIO_VERSION, '2026.11.3');
 for (const tema of ['cervical', 'vulvar', 'metabolico', 'piso-pelvico']) {
   assert.ok(pasosPara({hc:{temasConsulta:[tema]}}).some(p=>p.id===tema));
   assert.ok(!pasosPara({hc:{temasConsulta:['control']}}).some(p=>p.id===tema));

@@ -10,7 +10,7 @@ import { validarEntrevista } from './entrevista.js';
 import { esSeguimiento, seguimientoBreve, validarSeguimiento } from './seguimiento.js';
 import { validarDomicilio } from './domicilio.js';
 // 2026.10.1: cuestionarios validados PHQ-9 (siempre) y CSI-Sp (con dolor pélvico).
-export const FORMULARIO_VERSION = '2026.11.2';
+export const FORMULARIO_VERSION = '2026.11.3';
 
 export const TEMAS_CONSULTA = [
   { id: 'control', etiqueta: 'Revisión o chequeo ginecológico' },
@@ -284,6 +284,7 @@ export function validarPaso(id, { demografia, hc, mrs, dolor } = {}) {
     if (!Number.isInteger(edad) || edad < 1 || edad > 110) return error('Escribe una edad válida.', 'edad');
     if (!telefonoValido(historia.telefono)) return error('Escribe un teléfono mexicano válido de 10 dígitos; puedes incluir +52.', 'telefono');
     if (!correoValido(historia.correo)) return error('Revisa el formato de tu correo electrónico.', 'correo');
+    if (esSeguimiento(historia) && historia.numeroExpediente && !/^[1-9][0-9]{0,17}$/.test(String(historia.numeroExpediente).trim())) return error('Escribe el número de expediente sin espacios o déjalo vacío si no lo conoces.', 'numeroExpediente');
     const domicilio = validarDomicilio(historia, { requerido: !esSeguimiento(historia) });
     if (!domicilio.ok) return domicilio;
   }
