@@ -15,7 +15,25 @@
 //   WEBHOOK_SECRET   cadena secreta compartida con el webhook (OBLIGATORIO: sin él,
 //                    la función rechaza todo, para no aceptar peticiones anónimas).
 //
+//   PRECONSULTAS_AVISO_TOKEN   opcional, solo para el ERP; distinto del token del cron y WEBHOOK_SECRET.
 // La credencial vive aquí, en el entorno seguro de Supabase, nunca en el navegador.
+
+async function avisarERP(id: unknown) {
+  const token = Deno.env.get("PRECONSULTAS_AVISO_TOKEN")?.trim();
+  if (!token || token.length < 32 || token === Deno.env.get("WEBHOOK_SECRET")) return;
+  if (typeof id !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)) return;
+  // No reenviar el formulario, nombres ni rutas privadas. El ERP consulta el folio
+  // en su propia bandeja y conserva la sincronización periódica como respaldo.
+  try {
+    const r = await fetch("https://consultorio-erp2.onrender.com/preconsultas/aviso/", {
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "text/plain" },
+      body: id, redirect: "error", signal: AbortSignal.timeout(9000),
+    });
+    if (r.status !== 204) console.warn("Aviso al ERP pendiente", r.status);
+  } catch {
+    console.warn("Aviso al ERP pendiente");
+  }
+}
 
 Deno.serve(async (req) => {
   // Verifica que la petición provenga del webhook de Supabase (secreto compartido).
@@ -27,9 +45,13 @@ Deno.serve(async (req) => {
     return new Response("No autorizado", { status: 401 });
   }
 
+  let aviso = Promise.resolve();
   try {
     const cuerpo = await req.json();
     const fila = cuerpo.record ?? cuerpo;
+    if (cuerpo.type === "INSERT" && cuerpo.schema === "public" && cuerpo.table === "respuestas") {
+      aviso = avisarERP(fila?.id);
+    }
 
     // Extrae nombre y contacto, tolerando que "contenido" venga como objeto o texto.
     let contenido = fila?.contenido;
@@ -84,5 +106,8 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error("Error en notificar-respuesta:", e);
     return new Response("Error interno", { status: 500 });
+  } finally {
+    // No perder el aviso si el correo está desactivado o Resend no responde.
+    await aviso;
   }
 });
